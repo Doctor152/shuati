@@ -1,0 +1,399 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+    <title>政府与非营利组织会计 · 刷题</title>
+    <!-- 轻量级文本对比库 -->
+    <script src="https://cdn.jsdelivr.net/npm/diff@5.1.0/dist/diff.min.js">
+    </script>
+    <style>
+        *{margin:0;padding:0;box-sizing:border-box}
+        body{font-family:system-ui,"PingFang SC","Microsoft YaHei",sans-serif;background:#f0f2f5;}
+        .header{background:linear-gradient(135deg,#1a5276,#2e86c1);color:#fff;text-align:center;padding:14px 10px;position:sticky;top:0;z-index:20;}
+        .header h1{font-size:1rem;margin-bottom:2px;}
+        .header .sub{font-size:0.7rem;opacity:0.85;}
+        .tabs{display:flex;background:#fff;position:sticky;top:70px;z-index:19;border-bottom:1px solid #ddd;}
+        .tab{flex:1;text-align:center;padding:10px 0;font-size:0.85rem;font-weight:600;color:#555;cursor:pointer;transition:all .2s;}
+        .tab.active{color:#2e86c1;border-bottom:3px solid #2e86c1;}
+        .container{min-height:100vh;padding-bottom:20px;}
+        .chapter-title{background:#eaf2f8;padding:8px 12px;font-size:0.8rem;font-weight:bold;color:#1a5276;margin:6px 0;border-left:4px solid #2e86c1;}
+        .card{background:#fff;margin:8px 10px;border-radius:10px;padding:12px;box-shadow:0 1px 4px rgba(0,0,0,0.05);}
+        .q-head{display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;}
+        .q-num{font-weight:bold;font-size:0.8rem;color:#2e86c1;}
+        .q-type{font-size:0.65rem;padding:2px 6px;border-radius:8px;color:#fff;}
+        .q-type.single{background:#27ae60;}
+        .q-type.multi{background:#e67e22;}
+        .q-text{font-size:0.88rem;line-height:1.4;margin-bottom:8px;color:#222;white-space:pre-wrap;}
+        .options{display:flex;flex-direction:column;gap:5px;}
+        .opt{display:flex;align-items:center;padding:8px 10px;border-radius:8px;background:#f7f8fa;border:1.5px solid transparent;cursor:pointer;transition:.15s;user-select:none;}
+        .opt.selected{border-color:#2e86c1;background:#e8f0fe;}
+        .opt.correct{background:#d5f5e3;border-color:#27ae60;}
+        .opt.wrong{background:#fadbd8;border-color:#e74c3c;}
+        .opt-letter{width:24px;height:24px;border-radius:50%;background:#e0e0e0;display:flex;align-items:center;justify-content:center;font-weight:bold;font-size:0.75rem;margin-right:8px;flex-shrink:0;color:#555;}
+        .selected .opt-letter{background:#2e86c1;color:#fff;}
+        .correct .opt-letter{background:#27ae60;color:#fff;}
+        .wrong .opt-letter{background:#e74c3c;color:#fff;}
+        .opt-text{flex:1;font-size:0.82rem;}
+        .feedback{margin-top:6px;font-size:0.78rem;font-weight:600;display:none;}
+        .feedback.show{display:block;}
+        .feedback.correct{color:#27ae60;}
+        .feedback.wrong{color:#e74c3c;}
+
+        /* 确认按钮 */
+        .confirm-btn{
+            display:inline-block;padding:6px 14px;background:#e67e22;color:#fff;border:none;border-radius:14px;font-size:0.75rem;cursor:pointer;margin-top:6px;
+        }
+        .confirm-btn:active{transform:scale(0.96);}
+
+        /* 主观题 */
+        .subj-card textarea{width:100%;border:1px solid #ccc;border-radius:8px;padding:8px;font-size:0.8rem;min-height:80px;margin:6px 0;font-family:inherit;resize:vertical;}
+        .btn-check{display:inline-block;padding:8px 16px;background:#2e86c1;color:#fff;border:none;border-radius:16px;font-size:0.8rem;cursor:pointer;margin-top:4px;}
+        .btn-check:active{transform:scale(0.96);}
+        .result-panel{display:none;margin-top:10px;border-radius:8px;overflow:hidden;border:1px solid #ddd;}
+        .result-panel.show{display:block;}
+        .legend{display:flex;gap:12px;padding:8px 10px;background:#fafafa;font-size:0.7rem;border-bottom:1px solid #eee;flex-wrap:wrap;}
+        .legend span{display:inline-flex;align-items:center;gap:4px;}
+        .legend .swatch{display:inline-block;width:14px;height:14px;border-radius:3px;}
+        .swatch.miss{background:#d5f5e3;border:1px solid #27ae60;}
+        .swatch.extra{background:#fadbd8;border:1px solid #e74c3c;}
+        .diff-lines{padding:10px;font-size:0.78rem;line-height:1.7;max-height:260px;overflow-y:auto;background:#fdfdfd;white-space:pre-wrap;word-break:break-all;}
+        .diff-lines ins{background:#d5f5e3;text-decoration:none;color:#1e8449;padding:1px 3px;border-radius:3px;font-weight:500;}
+        .diff-lines del{background:#fadbd8;text-decoration:line-through;color:#c0392b;padding:1px 3px;border-radius:3px;}
+        .correct-answer-box{padding:10px;background:#f0fdf4;border-top:2px solid #27ae60;font-size:0.78rem;line-height:1.6;white-space:pre-wrap;color:#1e8449;}
+        .correct-answer-box .label{font-weight:bold;color:#27ae60;margin-bottom:4px;font-size:0.8rem;}
+    </style>
+</head>
+<body>
+<div class="header">
+    <h1>政府与非营利组织会计</h1>
+    <div class="sub">选择题即时判题 · 主观题差异对比</div>
+</div>
+<div class="tabs">
+    <div class="tab active" onclick="switchMode('choice')">📄 选择题</div>
+    <div class="tab" onclick="switchMode('subjective')">📝 主观题</div>
+</div>
+<div class="container" id="container"></div>
+
+<script>
+// ======================= 选择题题库（章节） =======================
+const choiceChapters = [
+    {
+        title:"第一、二章",
+        questions:[
+            {id:"c1",type:"single",q:"政府会计是会计学的一大分支，另一分支是（   ）。",opts:["企业会计","预算会计","管理会计","财务会计"],ans:["A"]},
+            {id:"c2",type:"single",q:"财政总会计的主体是（   ）。",opts:["县级以上财政机关","行政单位","事业单位","各级政府财政部门"],ans:["A"]},
+            {id:"c3",type:"single",q:"不属于预算会计核算基本前提的是（   ）。",opts:["现金计量","会计分期","持续运行","会计主体"],ans:["A"]},
+            {id:"c4",type:"single",q:"下列各项中，属于行政单位的主要收入预算来源的是（  ）。",opts:["财政拨款预算收入","事业预算收入","经营预算收入","债务预算收入"],ans:["A"]},
+            {id:"c5",type:"single",q:"不属于行政事业单位会计要素的是（   ）。",opts:["资产","净资产","预算支出","所有者权益"],ans:["D"]},
+            {id:"c6",type:"multi",q:"下列各专业会计中，主要采用“双基础”的是（   ）。",opts:["行政单位预算会计","民间非营利组织会计","财政总会计","事业单位预算会计"],ans:["A","D"]},
+            {id:"c7",type:"multi",q:"会计学按运用领域或行业的分支可以分为（  ）。",opts:["企业会计","行政事业单位会计","财政总会计","民间非营利组织会计"],ans:["A","B","C","D"]},
+            {id:"c8",type:"multi",q:"下列项目中，属于行政事业单位会计信息质量要求的是（     ）。",opts:["可靠性","全面性","相关性","可比性"],ans:["A","B","C","D"]}
+        ]
+    },
+    {
+        title:"第三、四章",
+        questions:[
+            {id:"c9",type:"single",q:"行政事业单位的应交增值税业务在（  ）总账科目中核算。",opts:["应交税费","应交增值税","应交税金","其他应交税费"],ans:["B"]},
+            {id:"c10",type:"single",q:"下列各项中，只适用于行政单位、不适用于事业单位的总账科目是（  ）科目。",opts:["短期借款","长期应付款","预计负债","应付政府补贴"],ans:["D"]},
+            {id:"c11",type:"single",q:"行政事业单位公务卡持卡人报销时，按照审核报销的金额，借记“业务活动费用单位管理费用”等科目，贷记（   ）科目。",opts:["银行存款","零余额账户用款额度","其他应付款","库存现金"],ans:["C"]},
+            {id:"c12",type:"single",q:"短期投资持有期间收到的利息，其贷方记入（   ）科目。",opts:["其他收入","投资收益","银行存款","短期投资"],ans:["B"]},
+            {id:"c13",type:"single",q:"在应收票据的账务处理中，当付款人无力支付票款，收到银行退回的商业承兑汇票、委托收款凭证及拒付付款证明等时，按照商业汇票的票面金额应（  ）。",opts:["借记“应收票据”科目，贷记“财政拨款收入”科目","借记“应收账款”科目，贷记“应收票据”科目","借记“行政支出”科目，贷记“应收票据”科目","借记“银行存款”科目，贷记“应收票据”科目"],ans:["B"]},
+            {id:"c14",type:"single",q:"政府单位在建的信息系统项目工程、公共基础设施项目工程、保障性住房项目工程的实际成本，通过（   ）科目核算。",opts:["固定资产","工程物资","无形资产","在建工程"],ans:["D"]},
+            {id:"c15",type:"single",q:"下列各项中，属于应付政府补贴款核算内容的是（  ）。",opts:["地方津贴补贴","代扣代缴的职工住房公积金","生活补贴","出租资产收取的押金"],ans:["C"]},
+            {id:"c16",type:"single",q:"下列各项中，不属于应付职工薪酬的是（  ）。",opts:["基本工资","国家规定的津贴补贴","社会保险费","职工出差伙食补助"],ans:["D"]},
+            {id:"c17",type:"single",q:"“应付代管资金”科目核算政府财政代为管理的、使用权属于（　　） 的资金。",opts:["财政","预算单位","被代管主体","政府"],ans:["C"]},
+            {id:"c18",type:"single",q:"借入款项是政府财政部门以（　 　） 名义向外国政府和国际金融组织等借入的款项，以及经国务院批准的以其他方式借入的款项。",opts:["财政","借款单位","政府","人大"],ans:["C"]},
+            {id:"c19",type:"multi",q:"应付职工薪酬中支付给职工的薪酬是（  ）。",opts:["基本养老保险费","基本医疗保险费","住房公积金","基本工资"],ans:["A","B","C","D"]},
+            {id:"c20",type:"multi",q:"下列各项中，只适用于事业单位、不适用于行政单位的总账科目是（   ）。",opts:["应付票据","应付利息","预收账款","应缴财政款"],ans:["A","C"]},
+            {id:"c21",type:"multi",q:"行政事业单位按照国家税法等有关规定应当缴纳的各种税费通过（）总账科目核算。",opts:["应缴财政款","应交增值税","其他应付款","其他应交税费"],ans:["B","D"]}
+        ]
+    },
+    {
+        title:"第五章",
+        questions:[
+            {id:"c22",type:"single",q:"下列各项中，关于“事业收入”科目的说法错误的是（  ）。",opts:["期末结账后，本科目应有贷方余额","本科目核算事业单位开展专业业务活动及其辅助活动取得的收入","本科目应当按照事业收入类别、项目、《政府收支分类科目》中“支出功能分类”相关科目等进行明细核算","事业收入中如有专项资金收入，还应按具体项目进行明细核算"],ans:["A"]},
+            {id:"c23",type:"single",q:"下列项目中，关于“经营收入”科目的说法错误的是（    ）。",opts:["期末，将本科目本期发生额转入经营结余，借记本科目，贷记“经营结余”科目","本科目核算事业单位在专业业务活动及其辅助活动中开展的非独立核算业务活动取得的收入","本科目应当按照经营活动类别、项目、《政府收支分类科目》中“支出功能分类”相关科目等进行明细核算","经营收入应当在提供服务或发出存货，同时收讫价款或者取得索取价款的凭据时，按照实际收到或应收的金额确认收入"],ans:["A"]},
+            {id:"c24",type:"single",q:"取得非同级财政拨款预算收入时，按照实际收到的金额，借记（  ）科目。",opts:["资金结存——货币资金——银行存款","银行存款","其他应收款","非同级财政拨款收入"],ans:["A"]},
+            {id:"c25",type:"single",q:"每日现金账款核对中发现的现金溢余，属于无法查明原因的部分，报经批准后，借记（  ）科目。",opts:["其他收入","银行存款","待处理财产损溢","其他应收款"],ans:["C"]},
+            {id:"c26",type:"multi",q:"非同级财政拨款收入应当按照（  ）进行明细核算，并按照收入来源进行明细核算。",opts:["本级横向转拨财政款","上级部门拨款","非本级财政拨款","下级部门拨款"],ans:["A","C"]},
+            {id:"c27",type:"multi",q:"经营收入确认必须具备的条件有（     ）。",opts:["事业业务活动取得的","经营活动取得的","实行独立核算","实行非独立核算"],ans:["B","D"]},
+            {id:"c28",type:"multi",q:"下列属于事业单位经营收入的有（     ）。",opts:["学校的学费收入","学校非独立核算的电影院收入","学校非独立核算的招待所收入","学校电脑培训收入"],ans:["B","C"]}
+        ]
+    },
+    {
+        title:"第六章",
+        questions:[
+            {id:"c29",type:"single",q:"行政单位购入的随买随用的办公材料，作如下处理（    ）。",opts:["计入库存材料价格","直接列入有关的费用和支出","不作处理，只需登记备查账","只需登记入库单"],ans:["B"]},
+            {id:"c30",type:"single",q:"为维护公共基础设施的正常使用而发生的日常修理等后续支出，应当计入当期支出，在财务会计中，借记科目为（      ）。",opts:["公共基础设施","在建工程","业务活动费用","财政拨款收入"],ans:["C"]},
+            {id:"c31",type:"single",q:"下列项目中，关于“经营支出”科目说法错误的是（    ）。",opts:["事业单位的经营支出与经营收入应当配比","本科目应当按照经营活动类别、项目、《政府收支分类科目》中“支出功能分类”的项级科目和“部门预算支出经济分类”的款级科目等进行明细核算","本科目核算事业单位在专业业务活动及其辅助活动中所开展非独立核算经营活动发生的支出","事业单位开展非独立核算经营活动的，应当正确归集开展经营活动发生的各项费用数；无法直接归集的，应当按照规定的标准或比例合理分摊"],ans:["A"]},
+            {id:"c32",type:"single",q:"下列项目中，关于“其他支出”科目说法错误的是（   ）。",opts:["期末结账后，本科目应无余额","支付银行借款利息，编制预算会计分录时，借记本科目，贷记“银行存款”账户","本科目应当按照其他支出的类别、《政府收支分类科目》中“支出功能分类”相关科目等进行明细核算","期末，将本科目本期发生额中的非专项资金支出转入“非财政补助结转”科目，借记“非财政拨款结转——本年收支结转”账户，贷记本账户下各非财政专项资金支出明细科目"],ans:["B"]},
+            {id:"c33",type:"single",q:"事业单位以自有资金给附属单位的一次性补助款，应借记（  ）科目。",opts:["事业支出","对附属单位补助支出","上缴上级支出","其他支出"],ans:["B"]},
+            {id:"c34",type:"multi",q:"行政单位的费用包括（   ）。",opts:["业务活动费用","单位管理费用","资产处理费用","对附属单位补助费用"],ans:["A","C"]},
+            {id:"c35",type:"multi",q:"下列关于业务活动费用的说法正确的有（   ）。",opts:["业务活动费用是指政府为实现其职能目标，依法履职或开展专业业务活动及其辅助活动所发生的各项费用","行政单位的业务活动费用主要包括工资福利费用、商品和服务费用、对个人和家庭的补助费用、固定资产折旧费、无形资产摊销费、公共基础设施折旧（摊销）费、保障性住房折旧费、计提的专用基金等","为履职或开展业务活动人员计提的薪酬，按照计算确定的金额，借记“业务活动费用”科目，贷记“应付职工薪酬”科目","期末，将“业务活动费用”科目本期发生额转入“累计盈余”科目"],ans:["A","B","C"]},
+            {id:"c36",type:"multi",q:"下列项目中，关于“事业支出”科目说法正确的有（     ）。",opts:["本科目核算事业单位开展专业业务活动及其辅助活动发生的各项现金流出","为从事专业业务活动及其辅助活动人员支付的薪酬等，借记本科目，贷记“财政拨款预算收入”“资金结存”等科目","本科目应当按照“财政拨款支出”“非财政专项资金支出”“其他资金支出”，以及“基本支出”“项目支出”等层级进行明细核算","开展专业业务活动及其辅助活动中发生的其他各项支出，借记本科目，贷记“库存现金”“银行存款”“财政补助收入”等科目"],ans:["A","B","C"]},
+            {id:"c37",type:"multi",q:"下列关于投资支出的说法正确的有（      ）。",opts:["投资支出是指事业单位以货币资金对外投资发生的现金流出","投资支出属于事业单位的财政专项资金支出","“投资支出”科目应当按照投资类型、投资对象、《政府收支分类科目》中“支出功能分类科目”的项级科目和“部门预算支出经济分类科目”的款级科目等进行明细核算","年末结转后，“投资支出”科目应无余额"],ans:["A","C","D"]},
+            {id:"c38",type:"multi",q:"“其他支出”科目核算的内容包括（  ）。",opts:["利息支出","现金盘亏损失","罚没支出","捐赠支出"],ans:["A","B","C","D"]},
+            {id:"c39",type:"multi",q:"“政府性基金预算支出”科目可设置（　 　） 明细科目。",opts:["《政府收支分类科目》中支出功能分类科目","《政府收支分类科目》中支出经济分类科目","部门","项目"],ans:["A","B","D"]},
+            {id:"c40",type:"multi",q:"核算上下级政府财政之间转移性支出的会计科目有（ 　　）。",opts:["调出资金","地区间援助预算支出","补助预算支出","上解预算支出"],ans:["C","D"]}
+        ]
+    },
+    {
+        title:"第七章",
+        questions:[
+            {id:"c41",type:"single",q:"下列有关净资产的表述中，错误的是（   ）。",opts:["净资产金额取决于资产和负债的计量","净资产是指单位所有的可以自由支配的资产","行政事业单位净资产是指行政事业单位资产扣除负债后的余额，反映国家和行政事业单位的资产所有权","净资产的总额为本期盈余、专用基金和权益法调整余额汇总数"],ans:["D"]},
+            {id:"c42",type:"single",q:"下列关于净资产期末结转的表述错误的是（   ）。",opts:["提取的专用基金应先转入“本年盈余分配”科目，再将无偿调拨净资产、以前年度盈余调整、本年盈余分配转到“累计盈余”科目","“本期盈余”“本年盈余分配”“无偿调拨净资产”“以前年度盈余调整”科目年末无余额","收入和费用类科目余额应先转到“本年盈余分配”科目","收入和费用类科目年末由“本期盈余”科目转到“本年盈余分配”科目"],ans:["C"]},
+            {id:"c43",type:"single",q:"在本期盈余的期末账务处理中，将各类收入科目的本期发生额转入“本期盈余”科目，应（ ）。",opts:["借记“财政拨款收入”科目，贷记“本年盈余分配”科目","借记“本期盈余”科目，贷记“业务活动费用”“单位管理费用”等科目","借记“财政拨款收入”“事业收入”科目，贷记“本期盈余”科目","借记“本期盈余”科目，贷记“本年盈余分配”科目"],ans:["C"]},
+            {id:"c44",type:"single",q:"下列有关“资金结存”科目的说法中，错误的是（   ）。",opts:["“资金结存”科目核算预算会计流入、流出、调整、滚存的“资金”","“资金结存”与财务会计的货币资金和财政应返还额度相对应","库存现金、银行存款等需要纳入“资金结存”科目核算","“资金结存”科目有货币资金类科目的内涵"],ans:["D"]},
+            {id:"c45",type:"single",q:"下列有关预算结余的说法中，错误的是（   ）。",opts:["实际业务中要分清行政单位和事业单位在预算结余会计核算中的区别","“财政拨款结转”“财政拨款结余”科目用于核算不同级别财政核拨的资金","“经营结余”“非财政拨款结余分配”科目是事业单位的专用科目","财政应返还额度等属于财务会计科目的范畴"],ans:["B"]},
+            {id:"c46",type:"single",q:"财政总会计的各项盈余应当（　 　） 结算一次。",opts:["每旬","每月","每季","每年"],ans:["D"]},
+            {id:"c47",type:"single",q:"预算周转金是各级政府为调剂（　 　），保证及时用款而设置的周转金。",opts:["年度内各月收支差额","年度内季节性收支差额","年度性收支差额","年终预算收支差额"],ans:["B"]},
+            {id:"c48",type:"multi",q:"下列属于净资产的项目是（   ）。",opts:["以前年度盈余调整","累计盈余","本年盈余分配","本期盈余"],ans:["A","B","C","D"]},
+            {id:"c49",type:"multi",q:"下列有关“本期盈余”科目的表述中，正确的是（   ）。",opts:["年末结账后本科目有余额","“本期盈余”科目期末借方余额，反映单位自年初至当期期末累计发生的亏损","“本期盈余”科目期末贷方余额，反映单位自年初至当期期末累计实现的盈余","行政事业单位应当设置“本期盈余”科目，核算单位本期各项收入、费用相抵后的余额"],ans:["B","C","D"]},
+            {id:"c50",type:"multi",q:"下列属于“财政拨款结余”明细科目的是（   ）。",opts:["单位内部调剂","年初余额调整","货币资金","累计结余"],ans:["A","B","D"]},
+            {id:"c51",type:"multi",q:"下列表述中，正确的是(       ）。",opts:["“财政拨款结转”科目在预算收支结转时，应分别进行“基本支出结转”科目和“项目支出结转”科目的结转","要将符合财政拨款结余性质的科目余额转入“财政拨款结余”科目","“财政拨款结转”科目用于核算同级财政安排的预算未全部执行或未执行，且下年需要按原用途继续使用的资金","“财政拨款结余”科目用于核算同级财政拨款项目支出（即专项资金）结余资金的调整、结转和滚存情况"],ans:["A","B","C","D"]}
+        ]
+    },
+    {
+        title:"第八章",
+        questions:[
+            {id:"c52",type:"single",q:"下列关于会计报表的编制要求的表述中，错误的是（   ）。",opts:["数字真实要求政府会计报表必须真实可靠、数字准确，如实反映单位预算执行情况，可以估计数、计划数填报","报送及时要求政府会计报表必须按照国家或上级机关规定的期限和程序，在保证报表真实、完整的前提下，在规定的期限内报送上级单位","各级主管部门可以根据本系统内的特殊情况和特殊要求，规定增加一些报表或项目，但不得违反国家统一的规定","内容完整要求政府会计报表必须内容完整，按照统一规定的报表种类、格式和内容编报齐全，不能漏报"],ans:["A"]},
+            {id:"c53",type:"single",q:"下列关于资产负债表的表述中，错误的是（   ）。",opts:["行政事业单位的资产负债表由表首标题和报表主体构成","报表主体部分包括编报项目、栏目及金额","资产负债表是反映单位某一段时期财务状况的报表，反映事业单位在某一段时期内的全部资产、负债和净资产的情况","资产负债表的“年初余额”栏内各项数字，应当根据上年年末资产负债表“期末余额”栏内数字填列"],ans:["C"]},
+            {id:"c54",type:"single",q:"下列关于填列负债类项目“期末余额”的表述中，错误的是（   ）。",opts:["“短期借款”“应缴财政款”等项目应当根据科目的期末余额直接填列","“一年内到期的非流动负债”项目，应当根据“长期应付款”“长期借款”等科目的明细科目的期末余额直接填列","“其他应交税费”项目，应当根据“其他应交税费”科目的期末余额填列；如果“其他应交税费”科目期末为借方余额，以“-”号填列","“应交增值税”项目，应当根据“应交增值税”科目的期末余额填列；如果“应交增值税”科目期末为借方余额，以“-”号填列"],ans:["B"]},
+            {id:"c55",type:"multi",q:"下列属于会计报表的编制要求的是（   ）。",opts:["数字真实","内容完整","报送及时","填报谨慎"],ans:["A","B","C"]},
+            {id:"c56",type:"multi",q:"下列选项中，应当根据科目的期末余额直接填列的是（   ）。",opts:["流动资产合计","应收利息","存货","待摊费用"],ans:["B","D"]},
+            {id:"c57",type:"multi",q:"下列选项中根据原值科目与相关抵减会计科目余额计算填列的项目有（   ）。",opts:["固定资产净值","无形资产净值","公共基础设施净值","保障性住房净值"],ans:["A","B","C","D"]}
+        ]
+    },
+    {
+        title:"第九章",
+        questions:[
+            {id:"c58",type:"single",q:"下列会计要素中，（　 　） 不属于单位会计的具体核算对象。",opts:["资产","负债","费用","所有者权益"],ans:["D"]},
+            {id:"c59",type:"single",q:"行政单位在提供公共商品和服务过程中按照国家规定取得的行政性收费属于（　）。",opts:["资产","收入","负债","净资产"],ans:["B"]},
+            {id:"c60",type:"single",q:"行政单位的资金主要来自（　 　）。",opts:["行政性收费","财政拨款","利润","预算外收入"],ans:["B"]},
+            {id:"c61",type:"multi",q:"单位会计的核算目标是向会计信息使用者提供与单位（　 　） 等有关的会计信息。",opts:["财务状况","预算执行情况","费用情况","盈利能力"],ans:["A","B"]},
+            {id:"c62",type:"multi",q:"单位会计的适用范围包括与本级政府财政部门直接或者间接发生预算拨款关系的（　 　）。",opts:["各级各类国家机关","各级各类政党组织","各级各类非营利组织","各级各类军队组织"],ans:["A","B","D"]}
+        ]
+    },
+    {
+        title:"第十、十一章",
+        questions:[
+            {id:"c63",type:"single",q:"单位库存现金结算时，若发生现金短缺，应首先记入（　 　） 科目。",opts:["其他收入","其他应收款","行政支出","待处理财产损溢"],ans:["D"]},
+            {id:"c64",type:"single",q:"单位库存现金发现溢余时，如果经查明属于应支付给有关人员的款项，进行账务处理时，贷方记入（　 　） 科目。",opts:["待处理财产损溢","其他应付款","其他应收款","其他收入"],ans:["B"]},
+            {id:"c65",type:"single",q:"行政单位外币业务出现汇兑收益时，其差额记入（　 　） 科目。",opts:["其他收入","行政支出","其他支出","其他应付款"],ans:["B"]},
+            {id:"c66",type:"single",q:"单位处置国有资产产生的处置净收入，应转入（　 　） 科目。",opts:["应缴国库款","应缴财政款","应缴税费","其他应付款"],ans:["B"]},
+            {id:"c67",type:"single",q:"单位按照国家税法等有关规定应当缴纳除增值税之外的各种税费，通过（　 　） 科目核算。",opts:["应缴税费","应缴财政款","其他应付款","其他应交税费"],ans:["D"]},
+            {id:"c68",type:"multi",q:"由单位直接控制，供社会公众使用的（　 　） 也属于单位核算的资产。",opts:["政府储备物资","城市交通设施","公共照明设施","其他公共设施"],ans:["A","B","C","D"]},
+            {id:"c69",type:"multi",q:"单位可以提取现金的银行账户有（　 　）。",opts:["银行存款账户","财政零余额账户","单位零余额账户","财政专户"],ans:["A","C"]},
+            {id:"c70",type:"multi",q:"单位的长期应付款是指事业单位发生的偿还期限超过1年（不含1年） 的应付款项，主要包括（　 　） 发生的长期应付款项。",opts:["融资租赁租入固定资产","分期付款购入固定资产","经营租赁租入固定资产","长期贷款购入固定资产"],ans:["A","B"]},
+            {id:"c71",type:"multi",q:"单位通过“应付职工薪酬”科目核算应付职工社会保险费时，资金来源包括（　 　）。",opts:["从本单位职工工资中扣缴","从本单位预算资金中支付","由财政统一安排","其他"],ans:["A","B"]}
+        ]
+    },
+    {
+        title:"十二章",
+        questions:[
+            {id:"c72",type:"single",q:"单位的财务收入一般应在（　 　） 时予以确认。",opts:["收到款项","确定收款权","预算审批","资金预计流入"],ans:["B"]},
+            {id:"c73",type:"single",q:"上级单位向所属单位转拨的非同级财政拨款资金，上级单位财务会计记入（　 　）科目。",opts:["非同级财政拨款收入","财政拨款收入","其他应付款","对附属单位补助费用"],ans:["C"]},
+            {id:"c74",type:"single",q:"（     ） 不属于单位非同级财政拨款收入的直接拨款方。",opts:["同级政府财政部门","同级政府横向转拨单位","上级政府财政部门","下级政府财政部门"],ans:["A"]},
+            {id:"c75",type:"single",q:"单位的预算收入一般应在（　 　） 时予以确认。",opts:["收到款项","确定收款权","预算审批","资金预计流入"],ans:["A"]},
+            {id:"c76",type:"single",q:"单位预算会计的收入在（　 　） 结账，进行收入结转。",opts:["月末","季末","旬末","年末"],ans:["D"]},
+            {id:"c77",type:"multi",q:"单位依法取得的下列资金中，属于其收入的有（　 　）。",opts:["罚没收入","捐赠收入","财政预算资金","其他收入"],ans:["B","C","D"]},
+            {id:"c78",type:"multi",q:"位取得下列收入中，属于其他收入核算范围的有（　    ）。",opts:["现金盘盈收入","按照规定纳入单位预算管理的科技成果转化收入","无法偿付的应付及预收款项","置换换出资产评估增值"],ans:["A","B","C","D"]},
+            {id:"c79",type:"multi",q:"属于单位预算会计核算范围的预算收入必须同时满足（　  　）。",opts:["纳入单位预算管理","现金流入","资源流入","权利流入"],ans:["A","B"]},
+            {id:"c80",type:"multi",q:"单位取得下列收入中，属于其他预算收入核算范围的有（　 　）。",opts:["捐赠收入","利息收入","租金收入","现金溢余"],ans:["A","B","C","D"]}
+        ]
+    },
+    {
+        title:"十三章",
+        questions:[
+            {id:"c81",type:"single",q:"单位购入下列物资中，直接列费用的是（　 　）。",opts:["即买即用的零星办公用品","为耗用而储存的办公用品","图书","动植物"],ans:["A"]},
+            {id:"c82",type:"single",q:"单位购入下列物资中，在领用时列费用的是（　 　）。",opts:["即买即用的零星办公用品","为耗用而储存的办公用品","保障性住房","固定资产"],ans:["B"]},
+            {id:"c83",type:"single",q:"事业单位下列项目中，不属于主要业务及其辅助活动范围的是（　 　）。",opts:["对外开培训班","本单位非独立核算食堂","本单位职工活动室","开展公务活动"],ans:["A"]},
+            {id:"c84",type:"single",q:"下列预算支出科目中适用于行政单位的有（　 　）。",opts:["债务还本支出","投资支出","其他支出","经营支出"],ans:["C"]},
+            {id:"c85",type:"single",q:"下列预算支出科目中既适用于行政单位又适用于事业单位的是（　 　）。",opts:["债务还本支出","投资支出","其他支出","经营支出"],ans:["C"]},
+            {id:"c86",type:"multi",q:"事业单位下列事项属于“单位管理费用”科目核算范围的有（　 　）。",opts:["工会经费","中介费","诉讼费","专业业务活动费"],ans:["A","B","C"]},
+            {id:"c87",type:"multi",q:"事业单位下列事项中，属于“其他费用”科目核算范围的有（　 　）。",opts:["利息费用","坏账损失","现金资产捐赠支出","相关税费、运输费"],ans:["A","B","C","D"]},
+            {id:"c88",type:"multi",q:"单位下列事项属于“其他支出”科目核算范围的有（　 　）。",opts:["对外捐赠现金支出","现金盘亏","资产置换过程中发生的相关税费支出","罚没支出"],ans:["A","C","D"]},
+            {id:"c89",type:"multi",q:"事业单位“债务还本支出”科目核算的资金必须同时满足（　 　） 条件。",opts:["偿还的债务资金是从银行等金融机构借贷本金","债务资金纳入单位预算","偿还资金来源属于非财政拨款","偿还资金来源于财政拨款"],ans:["A","B","C"]}
+        ]
+    }
+];
+
+// ======================= 主观题 =======================
+const subjectiveQuestions = [
+    {id:"s1",type:"名词解释",q:"资金结存",ans:"单位纳入部门预算管理的资金结存数额包括结存的零余额账户用款额度，货币资金和财政应返还额度等"},
+    {id:"s2",type:"名词解释",q:"预算结余",ans:"指单位预算年度内预算收入扣除预算支出后的资金结余，以及历年滚存的资金余额"},
+    {id:"s3",type:"名词解释",q:"国库现金管理资产",ans:"是指政府财政在确保支付需要前提下，将暂时闲置的国库存款存放于商业银行或者投资于货币市场形成的资产，包括国库现金管理商业银行定期存款以及国库现金管理其他资产"},
+    {id:"s4",type:"名词解释",q:"应付国库集中支付结余",ans:"是指省级以上（含省级）政府财政国库集中支付中应列为当年费用，到年末未支付需结转下一年度支付的款项"},
+    {id:"s5",type:"名词解释",q:"事业收入",ans:"是指事业单位开展专业业务活动及辅助活动所取得的收入"},
+    {id:"s6",type:"名词解释",q:"零余额账户用款额度",ans:"是指实行财政国库集中支付的行政事业单位根据财政部门批复的用款计划收到和支用的零余额账户用款额度"},
+    {id:"s7",type:"名词解释",q:"财政拨款结余",ans:"指单位在当年预算工作目标已完成或因故终止，剩余的财政拨款滚存资金"},
+    {id:"s8",type:"名词解释",q:"一般公共预算收入",ans:"是指政府财政筹集纳入本级一般公共预算管理的税收收入和非税收收入"},
+    {id:"s9",type:"名词解释",q:"预算收入支出表",ans:"是反映单位在某一会计年度内各项预算收入，预算支出和预算收支差额的情况的报表"},
+    {id:"s10",type:"名词解释",q:"预算收入",ans:"是各级政府财政在预算年度内依法取得的并纳入预算管理的现金流入，一般在实际取得时予以确认，以实际取得的金额计量"},
+    {id:"s11",type:"名词解释",q:"累计盈余",ans:"是指单位历年实现的盈余扣除盈余分配后滚存的金额，以及因无偿调入调出资产产生的净资产变动额"},
+    {id:"s12",type:"简答题",q:"财政总会计核算的预算支出包括哪些内容?",ans:"财政总会计核算的预算支出包括一般公共预算支出、政府性基金预算支出、国有资本经营预算支出、财政专户管理资金支出，专用基金支出、转移性预算支出、安排预算稳定调节基金，债务还本预算支出、债务转贷预算支出和待处理支出等。"},
+    {id:"s13",type:"简答题",q:"政府会计要素共有几个，分别是什么?",ans:"①政府预算会计要素，包括预算收入，预算支出与预算结余。\n②政府财务会计要素，包括资产，负债，净资产，收入和费用。"},
+    {id:"s14",type:"简答题",q:"简述行政事业单位会计“平行记账”的含义与适用范围。",ans:"含义：平行记账方法是指单位对于纳入部门预算管理的现金收支业务，在采用财务会计核算的同时应当进行预算会计核算；对于其他业务，仅需进行财务会计核算。\n适用范围：“平行记账”方法针对的是纳入部门预算管理的现金收支业务。可以按照以下两点判断：一是业务是否是现金收支业务。二是业务是否纳入部门预算管理。只有同时满足以上两点，才需要采用“平行记账”。"},
+    {id:"s15",type:"简答题",q:"什么是国库单一账户制度?该体系下财政部分开设的银行账户主要有哪些?",ans:"含义：国库单一账户制度是指将政府所有财政性资金集中在国库或国库指定的代理银行开设账户所有财政收入直接缴入这一账户，所有财政支出直接通过这一账户进行拨付的财政资金管理制度。\n财政部门开设的银行账户：①国库存款账户②财政部门零余额账户③财政专户"},
+    {id:"s16",type:"简答题",q:"政府与非营利组织会计核算的基本前提包括哪些?",ans:"政府与非营利组织会计的基本前提是指组织政府与非营利组织会计核算工作必须具备的前提条件。其具体包括会计主体，持续运行，会计分期和货币计量。"},
+    {id:"s17",type:"简答题",q:"简述财政拨款(预算)收入的概念，并分别说明财务会计与预算会计下的期末/年末结转去向。",ans:"①财政拨款收入是指行政事业单位按照核定的部门预算，从同级财政部门取得的各类财政拨款。\n期末，在财务会计中，行政事业单位应将“财政拨款收入”科目本期发生额转入本期盈余，借记“财政拨款收入”科目，贷记“本期盈余”科目\n②财政拨款（预算）收入是指行政事业单位按照核定的部门预算，从同级财政部门取得各类财政拨款\n    年末，在预算会计中，行政事业单位将“财政拨款预算收入”科目本期发生额转入财政拨款结转，借记“财政拨款预算收入”科目，贷记“财政拨款结转---本年收支结转”科目。"},
+    // ...（省略中间部分，保留完整主观题数据）
+    {id:"s63",type:"分录题",q:"（5）接到国库通知，收到兄弟市转来的援助资金200万元。",ans:"借:国库存款200\n贷:地区间援助收入200"}
+];
+
+// ======================= 状态管理 =======================
+let currentMode = 'choice';
+let choiceAnswers = {}; // { qid: Set }
+let subjectiveAnswers = {};
+
+// ======================= 渲染 =======================
+function escapeHtml(text) {
+    return String(text).replace(/[&<>"]/g, m => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[m]));
+}
+
+function renderChoice() {
+    let html = '';
+    choiceChapters.forEach(ch => {
+        html += '<div class="chapter-title">' + ch.title + '</div>';
+        ch.questions.forEach(q => {
+            const userSet = choiceAnswers[q.id] || new Set();
+            const correctSet = new Set(q.ans);
+            const isSingle = q.type === 'single';
+            const locked = isSingle ? (userSet.size > 0) : false; // 单选立即锁定
+            const multiConfirmed = (!isSingle && userSet._confirmed === true); // 多选确认状态
+            const showFeedback = locked || multiConfirmed;
+            const allCorrect = userSet.size === correctSet.size && [...correctSet].every(a => userSet.has(a));
+
+            html += '<div class="card" id="cq-' + q.id + '">';
+            html += '<div class="q-head"><span class="q-num">' + q.id.substring(1) + '题</span><span class="q-type ' + (isSingle ? 'single' : 'multi') + '">' + (isSingle ? '单选' : '多选') + '</span></div>';
+            html += '<div class="q-text">' + escapeHtml(q.q) + '</div>';
+            html += '<div class="options">';
+            q.opts.forEach((opt, idx) => {
+                const letter = String.fromCharCode(65 + idx);
+                const isSelected = userSet.has(letter);
+                const isCorrect = correctSet.has(letter);
+                let cls = 'opt';
+                if (isSelected) cls += ' selected';
+                if (showFeedback) {
+                    if (isCorrect) cls += ' correct';
+                    else if (isSelected && !isCorrect) cls += ' wrong';
+                }
+                const onclick = showFeedback ? '' : 'onclick="handleChoiceClick(\'' + q.id + '\',\'' + letter + '\',\'' + q.type + '\')"';
+                html += '<div class="' + cls + '" ' + onclick + '>';
+                html += '<div class="opt-letter">' + letter + '</div>';
+                html += '<div class="opt-text">' + escapeHtml(opt) + '</div>';
+                html += '</div>';
+            });
+            html += '</div>';
+            // 多选题确认按钮
+            if (!isSingle && !multiConfirmed) {
+                html += '<button class="confirm-btn" onclick="confirmMultiAnswer(\'' + q.id + '\')">✅ 确认答案</button>';
+            }
+            if (showFeedback) {
+                if (allCorrect) html += '<div class="feedback correct show">✅ 正确</div>';
+                else html += '<div class="feedback wrong show">❌ 错误，正确答案：' + q.ans.join(', ') + '</div>';
+            }
+            html += '</div>';
+        });
+    });
+    document.getElementById('container').innerHTML = html;
+}
+
+function renderSubjective() {
+    let html = '';
+    subjectiveQuestions.forEach((q, idx) => {
+        const saved = subjectiveAnswers[q.id] || '';
+        html += '<div class="card subj-card">';
+        html += '<div class="q-head"><span class="q-num">' + (idx + 1) + '</span><span class="q-type" style="background:#8e44ad;">' + q.type + '</span></div>';
+        html += '<div class="q-text">' + escapeHtml(q.q) + '</div>';
+        html += '<textarea id="subj-' + q.id + '" placeholder="请输入你的答案..." oninput="saveSubjText(\'' + q.id + '\',this.value)">' + escapeHtml(saved) + '</textarea>';
+        html += '<button class="btn-check" onclick="checkSubjective(\'' + q.id + '\')">🔍 核对差异</button>';
+        html += '<div class="result-panel" id="panel-' + q.id + '">';
+        html += '<div class="legend"><span><span class="swatch miss"></span> 漏写（标准答案有，你未写）</span><span><span class="swatch extra"></span> 多写/写错（你写了但标准答案没有）</span></div>';
+        html += '<div class="diff-lines" id="diff-' + q.id + '"></div>';
+        html += '<div class="correct-answer-box"><div class="label">📌 完整正确答案：</div><div id="correct-' + q.id + '">' + escapeHtml(q.ans) + '</div></div>';
+        html += '</div>';
+        html += '</div>';
+    });
+    document.getElementById('container').innerHTML = html;
+}
+
+function switchMode(mode) {
+    if (currentMode === 'subjective') saveSubjectiveAnswers();
+    currentMode = mode;
+    document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+    if (mode === 'choice') {
+        document.querySelector('.tab:first-child').classList.add('active');
+        renderChoice();
+    } else {
+        document.querySelector('.tab:last-child').classList.add('active');
+        renderSubjective();
+    }
+    window.scrollTo({top:0,behavior:'smooth'});
+}
+
+// 选择题交互
+function handleChoiceClick(qid, letter, type) {
+    if (!choiceAnswers[qid]) choiceAnswers[qid] = new Set();
+    const userSet = choiceAnswers[qid];
+    if (type === 'single') {
+        if (userSet.size > 0) return; // 已锁定
+        choiceAnswers[qid] = new Set([letter]);
+    } else {
+        if (userSet._confirmed) return; // 已确认，不可修改
+        if (userSet.has(letter)) userSet.delete(letter);
+        else userSet.add(letter);
+    }
+    renderChoice();
+    const card = document.getElementById('cq-' + qid);
+    if (card) card.scrollIntoView({behavior:'smooth',block:'center'});
+}
+
+// 多选确认按钮
+function confirmMultiAnswer(qid) {
+    if (!choiceAnswers[qid] || choiceAnswers[qid].size === 0) {
+        alert('请至少选择一个选项');
+        return;
+    }
+    choiceAnswers[qid]._confirmed = true;
+    renderChoice();
+    const card = document.getElementById('cq-' + qid);
+    if (card) card.scrollIntoView({behavior:'smooth',block:'center'});
+}
+
+// 主观题
+function saveSubjText(qid, value) {
+    subjectiveAnswers[qid] = value;
+}
+function saveSubjectiveAnswers() {
+    subjectiveQuestions.forEach(q => {
+        const ta = document.getElementById('subj-' + q.id);
+        if (ta) subjectiveAnswers[q.id] = ta.value;
+    });
+}
+function checkSubjective(qid) {
+    saveSubjectiveAnswers();
+    const q = subjectiveQuestions.find(q => q.id === qid);
+    if (!q) return;
+    const userText = (subjectiveAnswers[qid] || '').trim();
+    if (!userText) { alert('请先输入你的答案'); return; }
+    const safeUser = escapeHtml(userText), safeStd = escapeHtml(q.ans);
+    const diff = Diff.diffWords(safeUser, safeStd);
+    let diffHtml = '';
+    diff.forEach(part => {
+        if (part.added) diffHtml += '<ins>' + part.value + '</ins>';
+        else if (part.removed) diffHtml += '<del>' + part.value + '</del>';
+        else diffHtml += part.value;
+    });
+    document.getElementById('diff-' + qid).innerHTML = diffHtml;
+    document.getElementById('correct-' + qid).innerHTML = safeStd;
+    document.getElementById('panel-' + qid).classList.add('show');
+    document.getElementById('panel-' + qid).scrollIntoView({behavior:'smooth',block:'center'});
+}
+
+// 初始化
+renderChoice();
+</script>
+</body>
+</html>
